@@ -1,0 +1,18 @@
+# バックエンド（FastAPI）
+fastapi
+uvicorn
+python-multipart
+
+# データ処理・機械学習（Stage 1-7）
+pandas
+numpy
+scikit-learn
+nltk
+joblib
+shap
+matplotlib
+
+# Stage 8（MySQL取込）
+sqlalchemy
+pymysql
+openpyxl
