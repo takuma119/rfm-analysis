@@ -15,13 +15,15 @@ node_modules/
 frontend/dist/
 frontend/.vite/
 
-# データ・生成物（顧客データと分析結果はリポジトリに含めない）
+# データ・生成物（分析結果とSQLite DBはリポジトリに含めない。同梱サンプル data.csv のみ対象）
 data_layer/uploads/*
 !data_layer/uploads/.gitkeep
 !data_layer/uploads/data.csv
 data_layer/artifacts/*
 !data_layer/artifacts/.gitkeep
 artifacts_backup_*/
+data/*
+!data/.gitkeep
 *.db
 *.sqlite
 *.sqlite3

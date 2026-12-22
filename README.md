@@ -25,7 +25,7 @@
 | 5 | 複数の分類モデル（Random Forest、Gradient Boosting、KNN、ロジスティック回帰、SVC、決定木、AdaBoost）とVotingアンサンブルでセグメントを予測 |
 | 6 | テスト期間データでの予測・評価 |
 | 7 | SHAPによる特徴重要度とサンプル別の説明（グラフ・CSV出力） |
-| 8 | 結果CSVのMySQLへの自動取込（任意。下記参照） |
+| 8 | 結果CSVのDBへの自動取込（デフォルトはSQLiteファイル `data/rfm.db`。MySQLにも切替可能。下記参照） |
 
 Viewer（6ページ）では、期間（月・年）を切り替えながら次を確認できます。
 
@@ -42,7 +42,7 @@ Viewer（6ページ）では、期間（月・年）を切り替えながら次�
 
 - Python 3.12 で動作確認（`requirements.txt` の依存関係で確認）
 - Node.js（フロントエンドのビルド確認は Node.js 24 で実施）
-- MySQL（Stage 8のDB取込を使う場合のみ）
+- MySQL（Stage 8をMySQLへ取込む場合のみ。デフォルトのSQLiteでは不要）
 
 ## セットアップ
 
@@ -61,13 +61,15 @@ NLTKのデータ（punkt、averaged_perceptron_tagger）はStage 3実行時に�
 
 ### 2. 環境変数（.env）※任意
 
-**`.env` は任意です。** 無くてもバックエンドは起動し、CSVアップロードからStage 1–7、Viewer表示までそのまま動きます。MySQL取込（Stage 8）を使う場合のみ必要で、未設定の場合はその工程だけがスキップされ、全体は正常終了します。
+**`.env` は任意です。** 無くてもバックエンドは起動し、CSVアップロードからStage 1–8、Viewer表示までそのまま完走します。Stage 8（DB取込）はデフォルトでSQLiteファイル `data/rfm.db` へ取込むため、DBサーバーの準備は不要です（SQLiteファイルは生成物としてGit対象外です）。
 
-MySQL取込を使う場合は、プロジェクトのルートに `.env` を作成します（`.env.example` をコピーして編集）。`.env` はGitに含めないでください。
+従来のMySQL方式に戻す場合は、プロジェクトのルートに `.env` を作成し（`.env.example` をコピーして編集）、`DATA_DB_URL` を設定してください。`.env` はGitに含めないでください。
 
 ```ini
-# Stage 8（MySQL取込）を使う場合に必須
+# MySQLへ取込む場合のみ設定（未設定ならSQLite: data/rfm.db）
 DATA_DB_URL=mysql+pymysql://<user>:<password>@localhost:3306/<database>
+# DB取込自体を止める場合
+# DATA_DB_URL=none
 # 任意: アップロード上限MB（既定100）
 MAX_UPLOAD_MB=100
 ```
@@ -90,7 +92,7 @@ npm run dev
 
 1. バックエンドとフロントエンドを起動する
 2. 画面に取引明細CSVをドラッグ＆ドロップする（上限は既定100MB）。同梱のサンプル `data_layer/uploads/data.csv` をそのままアップロードして試すこともできます
-3. Stage 1–8が自動実行され、進捗が表示される（`.env` が無ければStage 8だけスキップされます）
+3. Stage 1–8が自動実行され、進捗が表示される（`.env` が無ければStage 8はSQLite `data/rfm.db` へ取込みます）
 4. 完了後、Viewerで期間を切り替えながら結果を確認する。既存の分析結果だけを見たい場合はアップロードをスキップできます
 
 ### 入力CSVの形式
@@ -115,7 +117,8 @@ backend/        FastAPIサーバー（アップロード受付、pipeline実行�
 data_layer/     Stage 1–7の分析スクリプトとpipeline
   artifacts/    分析結果の出力先（生成物、Git対象外）
   uploads/      アップロードされたCSVの保存先（同梱サンプル data.csv のみGit対象）
-database/       MySQL取込（Stage 8）
+database/       DB取込（Stage 8。デフォルトSQLite、DATA_DB_URL設定時はMySQL等）
+data/           SQLite DBファイル（data/rfm.db）の置き場（生成物、Git対象外）
 frontend/       React + ViteのViewer
   src/pages/    アップロード画面とViewer各ページ
 ```
@@ -126,7 +129,8 @@ frontend/       React + ViteのViewer
 
 - Stage 4の訓練/テスト分割日は `2011-10-01` に固定されています。対象データの期間が異なる場合は `data_layer/stage4_customer_segmentation.py` の修正が必要です（同梱サンプルデータはこの前提に合っています）。
 - UIの表示言語は中国語・日本語・英語が混在しています（コンテスト当時のまま）。
-- Stage 8は `DATA_DB_URL` 未設定時にスキップされます。設定済みでもMySQLに接続できない場合はStage 8がエラーになりますが、Stage 1–7の結果とViewer表示は利用できます。
+- Stage 8は `DATA_DB_URL` 未設定時にSQLite（`data/rfm.db`）へ取込みます。`DATA_DB_URL=none` で取込をスキップできます。MySQL設定時に接続できない場合はStage 8がエラーになりますが、Stage 1–7の結果とViewer表示は利用できます。
+- SQLite化前の版に戻したい場合は、タグ `pre-sqlite`（`git checkout pre-sqlite`）がSQLite化前コミットです。
 
 ## ライセンス
 

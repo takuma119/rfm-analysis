@@ -37,7 +37,10 @@ def normalize_table_name(file_path: Path) -> str:
     return base
 
 
-def quote_identifier(identifier: str) -> str:
+def quote_identifier(identifier: str, dialect: str = "mysql") -> str:
+    """識別子を方言に合わせてクォートする（MySQL: バッククォート、SQLite: ダブルクォート）。"""
+    if dialect == "sqlite":
+        return '"' + identifier.replace('"', '""') + '"'
     return f"`{identifier.replace('`', '``')}`"
 
 
@@ -113,19 +116,25 @@ def cast_dataframe(df: pd.DataFrame, schema: Dict[str, str]) -> pd.DataFrame:
 
 
 def recreate_table(engine: Engine, table_name: str, schema: Dict[str, str]) -> None:
+    dialect = engine.dialect.name
     column_definitions = ", ".join(
-        f"{quote_identifier(column)} {SQL_TYPE_MAP[label]}" for column, label in schema.items()
+        f"{quote_identifier(column, dialect)} {SQL_TYPE_MAP[label]}"
+        for column, label in schema.items()
     )
     if not column_definitions:
         raise ValueError(f"資料表 {table_name} 沒有任何欄位，無法建立。")
 
+    # ENGINE / CHARSET はMySQL固有。SQLiteでは付けない
+    table_options = " ENGINE=InnoDB DEFAULT CHARSET=utf8mb4" if dialect == "mysql" else ""
     ddl = (
-        f"CREATE TABLE {quote_identifier(table_name)} ({column_definitions}) "
-        "ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+        f"CREATE TABLE {quote_identifier(table_name, dialect)} ({column_definitions})"
+        f"{table_options}"
     )
 
     with engine.begin() as connection:
-        connection.execute(text(f"DROP TABLE IF EXISTS {quote_identifier(table_name)}"))
+        connection.execute(
+            text(f"DROP TABLE IF EXISTS {quote_identifier(table_name, dialect)}")
+        )
         connection.execute(text(ddl))
 
 

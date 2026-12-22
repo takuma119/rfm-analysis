@@ -124,7 +124,7 @@ async def upload_file(file: UploadFile = File(...)):
     def _run_pipeline_background():
         try:
             result = run_all_stages(stop_on_error=False)
-            # Stage 8 の "skipped"（DATA_DB_URL未設定）は正常終了として扱う
+            # Stage 8 の "skipped"（DATA_DB_URL=none）は正常終了として扱う
             errors = [
                 r for r in result.get("stages", []) if r.get("status") == "error"
             ]

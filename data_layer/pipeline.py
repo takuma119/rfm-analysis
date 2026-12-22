@@ -231,13 +231,13 @@ def run_all_stages(stop_on_error: bool = False) -> Dict[str, Union[List[Dict], f
             break
 
     if _primary_stages_completed(results) and not is_db_configured():
-        # .env / DATA_DB_URL が無い場合は Stage 8（MySQL取込）だけをスキップし、
+        # DATA_DB_URL=none の場合は Stage 8（DB取込）だけをスキップし、
         # Stage 1-7 の結果で正常終了する（Viewer表示には影響しない）
         results.append(
             {
                 "stage": "Stage 8 - Import to DB",
                 "status": "skipped",
-                "message": "DATA_DB_URL is not set; skipped MySQL import",
+                "message": "DATA_DB_URL=none; skipped DB import",
                 "duration_sec": 0.0,
             }
         )
@@ -245,7 +245,7 @@ def run_all_stages(stop_on_error: bool = False) -> Dict[str, Union[List[Dict], f
         completed_est_seconds += STAGE_ESTIMATES.get("Stage 8 - Import to DB", 0)
         _append_pipeline_log(
             ARTIFACTS_DIR,
-            "Stage 8 skipped: DATA_DB_URL is not set (MySQL import is optional)",
+            "Stage 8 skipped: DATA_DB_URL=none (DB import is optional)",
         )
         _write_pipeline_status(
             ARTIFACTS_DIR,
@@ -253,7 +253,7 @@ def run_all_stages(stop_on_error: bool = False) -> Dict[str, Union[List[Dict], f
             current_stage="Stage 8 - Import to DB",
             completed_est_sec=completed_est_seconds,
             total_est_sec=total_est_seconds,
-            message="Stage 8 skipped (DATA_DB_URL not set)",
+            message="Stage 8 skipped (DATA_DB_URL=none)",
         )
     elif _primary_stages_completed(results):
         import_start = time.perf_counter()
