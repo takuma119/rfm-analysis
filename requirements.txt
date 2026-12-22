@@ -12,7 +12,8 @@ joblib
 shap
 matplotlib
 
-# Stage 8（MySQL取込）
+# Stage 8（DB取込。デフォルトはSQLiteで追加設定不要）
 sqlalchemy
+# 従来のMySQL方式に戻す場合のみ必要
 pymysql
 openpyxl

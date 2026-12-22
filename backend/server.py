@@ -19,6 +19,12 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.append(str(REPO_ROOT))
 
+# 起動時にリポジトリルートの .env を読み込む（MAX_UPLOAD_MB 等を効かせるため）。
+# .env が無ければ何もせず、既定値で起動する。親フォルダの .env は読まない。
+from database.db_init import load_repo_dotenv
+
+load_repo_dotenv()
+
 from data_layer.pipeline import run_all_stages
 import threading
 import time

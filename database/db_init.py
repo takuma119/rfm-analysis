@@ -24,14 +24,17 @@ def _load_dotenv_if_present(env_path: Optional[Path]) -> None:
 
 
 BASE_DIR = Path(__file__).resolve().parent
+REPO_ROOT = BASE_DIR.parent
 
 
-def _load_env_chain() -> None:
-    for parent in [BASE_DIR] + list(BASE_DIR.parents):
-        candidate = parent / ".env"
-        if candidate.exists():
-            _load_dotenv_if_present(candidate)
-            return
+def load_repo_dotenv() -> None:
+    """リポジトリルートの .env だけを読み込む（親フォルダは探索しない）。
+
+    無関係な上位フォルダの .env を拾わないよう、探索範囲は
+    リポジトリルート直下の .env のみに限定する。.env が無ければ何もしない。
+    既に設定済みの環境変数は上書きしない。
+    """
+    _load_dotenv_if_present(REPO_ROOT / ".env")
 
 
 # .env は任意。DATA_DB_URL 未設定時はデフォルトでSQLiteファイル
@@ -39,7 +42,6 @@ def _load_env_chain() -> None:
 # 従来のMySQL方式に戻す場合は .env に
 #   DATA_DB_URL=mysql+pymysql://<user>:<password>@localhost:3306/<database>
 # を設定する。取込自体を止めたい場合は DATA_DB_URL=none（off / skip も可）。
-REPO_ROOT = BASE_DIR.parent
 DEFAULT_SQLITE_PATH = REPO_ROOT / "data" / "rfm.db"
 _SKIP_VALUES = {"none", "off", "skip"}
 
@@ -54,8 +56,7 @@ def get_db_url() -> Optional[str]:
     - DATA_DB_URL=none/off/skip: None（Stage 8をスキップ）
     - 未設定: デフォルトのSQLiteファイル
     """
-    if "DATA_DB_URL" not in os.environ:
-        _load_env_chain()
+    load_repo_dotenv()
     value = (os.getenv("DATA_DB_URL") or "").strip()
     if value.lower() in _SKIP_VALUES:
         return None

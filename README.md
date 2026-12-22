@@ -74,7 +74,7 @@ DATA_DB_URL=mysql+pymysql://<user>:<password>@localhost:3306/<database>
 MAX_UPLOAD_MB=100
 ```
 
-フロントエンド側は任意で `VITE_API_BASE_URL`（既定 `http://localhost:8000`）と `VITE_MAX_UPLOAD_MB` を設定できます。
+フロントエンド側は任意で `VITE_API_BASE_URL`（既定 `http://localhost:8000`）と `VITE_MAX_UPLOAD_MB` を設定できます。これらはViteが読むため、リポジトリルートの `.env` ではなく `frontend/.env` に置いてください（`frontend/.env` もGit対象外です）。
 
 ※商品群の命名と施策文は現在ルールベースです。コード内コメントにGemini命名（`USE_GEMINI_NAMING` / `GEMINI_API_KEY`）の構想がありますが、未実装のためAPIキーは不要です。
 
